@@ -8,52 +8,72 @@
 
 static const Alias bookAliases[] = {
 
+    // Deuterocanonical/Apocrypha
+    {"1ES", {"1e", NULL}},
+    {"2ES", {"2e", NULL}},
+    {"1MA", {"1ma", NULL}},
+    {"2MA", {"2ma", NULL}},
+    {"3MA", {"3ma", NULL}},
+    {"4MA", {"4ma", NULL}},
+    {"BAR", {"ba", NULL}},
+    {"BEL", {"be", NULL}},
+    {"ESG", {"esg", "esthergr", "greeke", NULL}}, // TODO: Needs extra handling
+    {"JDT", {"judi", "jdt", "iud", NULL}},
+    {"MAN", {"man", NULL}},
+    {"S3Y", {"s3", "az", NULL}},
+    {"SIR", {"si", "jesu", "ies", NULL}},
+    {"SUS", {"su", NULL}},
+    {"TOB", {"to", NULL}},
+    {"WIS", {"wi", "we", "sap", NULL}},
+    {"PS2", {"ps2", "ps151", "psa2", "psa151", "psalm2", "psalm151", "psalms2", "psalms151", NULL}}, // TODO: Needs extra handling
+    {"PSS", {"pss", "psalmofs", "psalmsofs", "sal", "sol", NULL}},
+
     // Old Testament
     {"GEN", {"1m", "ge", NULL}},
     {"EXO", {"2m", "ex", NULL}},
     {"LEV", {"3m", "le", NULL}},
-    {"NUM", {"4m", "nu", NULL}},
+    {"NUM", {"4m", "nu", "li", NULL}},
     {"DEU", {"5m", "de", NULL}},
-    {"JOS", {"jos", NULL}},
+    {"JOS", {"jos", "ios", NULL}},
     {"JDG", {"ri", "judg", "jdg", NULL}},
     {"RUT", {"ru", NULL}},
     {"1SA", {"1s", NULL}},
     {"2SA", {"2s", NULL}},
-    {"1KI", {"1ki", NULL}},
-    {"2KI", {"2ki", NULL}},
-    {"1CH", {"1ch", NULL}},
-    {"2CH", {"2ch", NULL}},
-    {"EZR", {"esr", "ezr", NULL}},
+    {"1KI", {"1ki", "1kö", "1re", NULL}},
+    {"2KI", {"2ki", "2kö", "2re", NULL}},
+    {"1CH", {"1ch", "1pa", NULL}},
+    {"2CH", {"2ch", "2pa", NULL}},
+    {"EZR", {"esr", "ezr", "esd", NULL}},
     {"NEH", {"ne", NULL}},
     {"EST", {"est", NULL}},
-    {"JOB", {"hi", "job", NULL}},
+    {"JOB", {"hio", "job", NULL}},
     {"PSA", {"ps", NULL}},
     {"PRO", {"sp", "pr", NULL}},
     {"ECC", {"pre", "koh", "ec", NULL}},
-    {"SNG", {"hl", "hoh", "so", "sn", NULL}},
-    {"ISA", {"jes", "i", NULL}},
+    {"SNG", {"hl", "hoh", "son", "sn", "ca", NULL}},
+    {"ISA", {"jes", "is", NULL}},
     {"JER", {"jer", NULL}},
     {"LAM", {"kl", "la", NULL}},
-    {"EZK", {"hes", "eze", "ezk", NULL}},
+    {"EZK", {"hes", "eze", "ezk", "hie", NULL}},
     {"DAN", {"da", NULL}},
-    {"HOS", {"ho", NULL}},
+    {"HOS", {"ho", "os", NULL}},
     {"JOL", {"joe", "jol", NULL}},
     {"AMO", {"am", NULL}},
-    {"OBA", {"ob", NULL}},
+    {"OBA", {"ob", "ab", NULL}},
     {"JON", {"jon", NULL}},
     {"MIC", {"mi", NULL}},
     {"NAM", {"na", NULL}},
     {"HAB", {"hab", NULL}},
-    {"ZEP", {"zep", NULL}},
-    {"HAG", {"hag", NULL}},
-    {"ZEC", {"sa", "zec", NULL}},
+    {"ZEP", {"zep", "sof", NULL}},
+    {"HAG", {"hag", "ag", NULL}},
+    {"ZEC", {"sa", "zec", "za", NULL}},
     {"MAL", {"mal", NULL}},
 
     // New Testament
     {"MAT", {"mt", "mat", NULL}},
     {"MRK", {"mk", "mar", NULL}},
     {"LUK", {"lk", "lu", NULL}},
-    {"JHN", {"jn", "jh", "joh", NULL}},
+    {"JHN", {"jn", "jh", "joh", "ioh", NULL}},
     {"ACT", {"apos", "apg", "ac", NULL}},
     {"ROM", {"rö", "ro", NULL}},
     {"1CO", {"1ko", "1co", NULL}},
@@ -61,24 +81,22 @@ static const Alias bookAliases[] = {
     {"GAL", {"ga", NULL}},
     {"EPH", {"ep", NULL}},
     {"PHP", {"phili", "php", NULL}},
-    {"COL", {"c", "kol", NULL}},
+    {"COL", {"co", "kol", NULL}},
     {"1TH", {"1th", NULL}},
     {"2TH", {"2th", NULL}},
     {"1TI", {"1ti", NULL}},
     {"2TI", {"2ti", NULL}},
-    {"TIT", {"t", NULL}},
+    {"TIT", {"ti", NULL}},
     {"PHM", {"ph", NULL}},
     {"HEB", {"he", NULL}},
-    {"JAS", {"ja", NULL}},
+    {"JAS", {"ja", "ia", NULL}},
     {"1PE", {"1p", NULL}},
     {"2PE", {"2p", NULL}},
-    {"1JN", {"1j", NULL}},
-    {"2JN", {"2j", NULL}},
-    {"3JN", {"3j", NULL}},
-    {"JUD", {"juda", "jude", NULL}},
-    {"REV", {"of", "apok", "apk", "re", NULL}}
-
-    // Deuterocanonical/Apocrypha (maybe in future)
+    {"1JN", {"1j", "1i", NULL}},
+    {"2JN", {"2j", "2i", NULL}},
+    {"3JN", {"3j", "3i", NULL}},
+    {"JUD", {"juda", "jude", "jd", "iu", NULL}},
+    {"REV", {"of", "apok", "apoc", "apk", "re", NULL}},
 };
 
 const int bookAliasCount = sizeof(bookAliases) / sizeof(bookAliases[0]);
@@ -119,7 +137,16 @@ static const Alias translationAliases[] = {
     {"deu_elbbk", {"elb", NULL}},
 
     // English
-    {"eng_kjv", {"kj", "ki", "en", NULL}},
+    {"eng_kjv", {"kjav", NULL}},
+    {"eng_abt", {"ab", "by", "asvb", NULL}},
+    {"eng_cpb", {"kjvc", "cp", NULL}},
+    {"eng_kja", {"kj", "ki", "en", NULL}},
+    {"eng_rv5", {"rv", "re", NULL}},
+    {"eng_webu", {"webu", "up", NULL}},
+    {"eng_weu", {"webb", "br", NULL}},
+    {"eng_web", {"web", "wo", NULL}},
+    {"eng_wyc2017", {"wy17", "wyc17", "wycliffe17", "wycliffes17", "wy2017", "wyc2017", "wycliffe2017", "wycliffes2017", NULL}},
+    {"eng_wyc2018", {"wy", NULL}},
     {"eng_asv", {"as", "am", NULL}},
     {"eng_dby", {"db", "da", NULL}},
     {"eng_lsv", {"ls", "li", NULL}},
@@ -135,9 +162,18 @@ static const Alias translationAliases[] = {
     {"eng_wbs", {"wb", "no", "nw", NULL}},
     {"eng_wmu", {"wmu", "wmbb", "messianicb", "worldmessianicb", "meb", NULL}},
     {"eng_wmb", {"wm", "me", "worldm", NULL}},
-    {"eng_webpb", {"we", "br", "wo", NULL}},
 
-    // Other languages and translations (maybe in future)
+    // Latin
+    {"lat_clv", {"la", "vu", "cl", NULL}},
+
+    // Greek
+    {"grc_bre", {"bre", "gr", NULL}},
+
+    // French
+
+    // Spanish
+
+    // Italian
 };
 
 static const int translationCount = sizeof(translationAliases) / sizeof(translationAliases[0]);
@@ -173,8 +209,19 @@ int parse_translation(char **reference, char *translation)
     return 0;
 }
 
-void print_translations(void)
+static const Alias languageAliases[] = {
+
+    {"eng", {"e", NULL}},
+    {"deu", {"d", "ge", NULL}},
+    {"lat", {"l", NULL}},
+    {"grc", {"a", "gr", NULL}},
+};
+
+static const int languageCount = sizeof(languageAliases) / sizeof(languageAliases[0]);
+
+void print_translations(char **reference)
 {
+    int languageFound = 0;
     for (int i = 0; i < translationCount; i++)
     {
         char path[100];
@@ -260,8 +307,66 @@ void print_translations(void)
             exit(EXIT_FAILURE);
         }
 
-        printf("%s (%s), %s\n", name->valuestring, shortName->valuestring, languageEnglishName->valuestring);
+        cJSON *language = cJSON_GetObjectItem(translation, "language");
+        if (language == NULL)
+        {
+            fprintf(stderr, "Missing 'language' for translation %s\n", translationAliases[i].code);
+            cJSON_Delete(root);
+            exit(EXIT_FAILURE);
+        }
+
+        cJSON *numberOfBooks = cJSON_GetObjectItem(translation, "numberOfBooks");
+        if (numberOfBooks == NULL)
+        {
+            fprintf(stderr, "Missing 'numberOfBooks' for translation %s\n", translationAliases[i].code);
+            cJSON_Delete(root);
+            exit(EXIT_FAILURE);
+        }
+
+        int apocryphalBooks = 1;
+
+        cJSON *numberOfApocryphalBooks = cJSON_GetObjectItem(translation, "numberOfApocryphalBooks");
+        if (numberOfApocryphalBooks == NULL)
+        {
+            apocryphalBooks = 0;
+        }
+
+        if (*reference != NULL)
+        {
+            for (int i = 0; i < languageCount; i++)
+            {
+                for (int j = 0; languageAliases[i].aliases[j] != NULL; j++)
+                {
+                    size_t len = strlen(languageAliases[i].aliases[j]);
+
+                    if (strncasecmp(*reference, languageAliases[i].aliases[j], len) == 0 && strcasecmp(languageAliases[i].code, language->valuestring) == 0)
+                    {
+                        printf("%s (%s), %s, %d ", name->valuestring, shortName->valuestring, languageEnglishName->valuestring, numberOfBooks->valueint);
+                        languageFound = 1;
+                        if (apocryphalBooks)
+                        {
+                            printf("+ %d ", numberOfApocryphalBooks->valueint);
+                        }
+                        printf("books\n");
+                    }
+                }
+            }
+        }
+        else
+        {
+
+            printf("%s (%s), %s, %d ", name->valuestring, shortName->valuestring, languageEnglishName->valuestring, numberOfBooks->valueint);
+            languageFound = 1;
+            if (apocryphalBooks)
+            {
+                printf("+ %d ", numberOfApocryphalBooks->valueint);
+            }
+            printf("books\n");
+        }
 
         cJSON_Delete(root);
+    }
+    if (!languageFound) {
+        printf("\nNo translations for language '%s' found. Try another language.\n\n", *reference);
     }
 }

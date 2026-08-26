@@ -47,7 +47,7 @@ int main(int argc, char *argv[])
     int longerRef = 0;
 
     int opt;
-    while ((opt = getopt(argc, argv, "t:hrveT")) != -1)
+    while ((opt = getopt(argc, argv, "t:hrveT::")) != -1)
     {
         switch (opt)
         {
@@ -73,7 +73,8 @@ int main(int argc, char *argv[])
 
             break;
         case 'T':
-            print_translations();
+            char *languageRef = optarg;
+            print_translations(&languageRef);
             return EXIT_SUCCESS;
         case 'h':
             print_usage(stdout, argv[0]);
@@ -95,7 +96,7 @@ int main(int argc, char *argv[])
 
     if (!translationCount)
     {
-        strcpy(translations[0], "deu_sch");
+        strcpy(translations[0], "eng_kja");
         translationCount = 1;
     }
 
@@ -162,10 +163,26 @@ int main(int argc, char *argv[])
             return EXIT_FAILURE;
         }
 
+        cJSON *booksTranslationObject = cJSON_GetObjectItem(booksRoot, "translation");
+        if (booksTranslationObject == NULL)
+        {
+            fprintf(stderr, "Missing 'translation' for translation %s\n", translations[t]);
+            cJSON_Delete(booksRoot);
+            return EXIT_FAILURE;
+        }
+
+        cJSON *booksTranslationName = cJSON_GetObjectItem(booksTranslationObject, "name");
+        if (booksTranslationName == NULL)
+        {
+            fprintf(stderr, "Missing translation 'name' for translation %s\n", translations[t]);
+            cJSON_Delete(booksRoot);
+            return EXIT_FAILURE;
+        }
+
         cJSON *allBooks = cJSON_GetObjectItem(booksRoot, "books");
         if (allBooks == NULL)
         {
-            fprintf(stderr, "Missing 'books' for translation %s\n", translations[t]);
+            fprintf(stderr, "Missing 'books' for translation %s\n", booksTranslationName->valuestring);
             cJSON_Delete(booksRoot);
             return EXIT_FAILURE;
         }
@@ -188,14 +205,15 @@ int main(int argc, char *argv[])
             {
                 if (prevBook[0] == '\0')
                 {
-                    fprintf(stderr, "Missing/unknown book or missing chapter\n");
-                    cJSON_Delete(booksRoot);
-                    return EXIT_FAILURE;
+                    fprintf(stderr, "\nUnknown or missing book: %s\n", reference);
+                    continue;
                 }
                 strcpy(book, prevBook);
             }
 
+            int minChapter = 0;
             int maxChapter = 0;
+
             cJSON *allBooksObject;
             cJSON_ArrayForEach(allBooksObject, allBooks)
             {
@@ -203,8 +221,16 @@ int main(int argc, char *argv[])
 
                 if (cJSON_IsString(bookId) && strcasecmp(bookId->valuestring, book) == 0)
                 {
-                    cJSON *numberOfChapters = cJSON_GetObjectItem(allBooksObject, "numberOfChapters");
 
+                    cJSON *firstChapterNumber = cJSON_GetObjectItem(allBooksObject, "firstChapterNumber");
+                    if (firstChapterNumber == NULL || !cJSON_IsNumber(firstChapterNumber))
+                    {
+                        fprintf(stderr, "Missing 'firstChapterNumber'\n");
+                        cJSON_Delete(booksRoot);
+                        return EXIT_FAILURE;
+                    }
+
+                    cJSON *numberOfChapters = cJSON_GetObjectItem(allBooksObject, "numberOfChapters");
                     if (numberOfChapters == NULL || !cJSON_IsNumber(numberOfChapters))
                     {
                         fprintf(stderr, "Missing 'numberOfChapters'\n");
@@ -212,16 +238,16 @@ int main(int argc, char *argv[])
                         return EXIT_FAILURE;
                     }
 
-                    maxChapter = numberOfChapters->valueint;
+                    minChapter = firstChapterNumber->valueint;
+                    maxChapter = firstChapterNumber->valueint + numberOfChapters->valueint - 1;
                     break;
                 }
             }
 
-            if (maxChapter == 0)
+            if (minChapter == 0)
             {
-                fprintf(stderr, "Unknown book: %s\n", book);
-                cJSON_Delete(booksRoot);
-                return EXIT_FAILURE;
+                fprintf(stderr, "\nUnknown book for translation '%s': %s. Try another translation.\n", booksTranslationName->valuestring, book);
+                continue;
             }
 
             int i = 0;
@@ -233,7 +259,11 @@ int main(int argc, char *argv[])
             strChapter[i] = '\0';
             chapter = atoi(strChapter);
 
-            if (chapter > maxChapter)
+            if (chapter < minChapter)
+            {
+                chapter = minChapter;
+            }
+            else if (chapter > maxChapter)
             {
                 chapter = maxChapter;
             }
@@ -243,8 +273,8 @@ int main(int argc, char *argv[])
             file = fopen(path, "r");
             if (file == NULL)
             {
-                fprintf(stderr, "Missing/unknown book or missing chapter\n");
-                return EXIT_FAILURE;
+                fprintf(stderr, "\nUnknown or missing book: %s\n", reference);
+                continue;
             }
 
             fseek(file, 0, SEEK_END);
@@ -294,7 +324,83 @@ int main(int argc, char *argv[])
                 cJSON_Delete(root);
                 return EXIT_FAILURE;
             }
-            int maxVerse = numberOfVerses->valueint;
+
+            cJSON *chapterObject = cJSON_GetObjectItem(root, "chapter");
+            if (chapterObject == NULL)
+            {
+                fprintf(stderr, "Missing 'chapter'\n");
+                cJSON_Delete(root);
+                return EXIT_FAILURE;
+            }
+
+            cJSON *content = cJSON_GetObjectItem(chapterObject, "content");
+            if (content == NULL)
+            {
+                fprintf(stderr, "Missing 'content'\n");
+                cJSON_Delete(root);
+                return EXIT_FAILURE;
+            }
+
+            cJSON *bookObject = cJSON_GetObjectItem(root, "book");
+            if (bookObject == NULL)
+            {
+                fprintf(stderr, "Missing 'book'\n");
+                cJSON_Delete(root);
+                return EXIT_FAILURE;
+            }
+
+            cJSON *bookName = cJSON_GetObjectItem(bookObject, "name");
+            if (bookName == NULL)
+            {
+                fprintf(stderr, "Missing book 'name'\n");
+                cJSON_Delete(root);
+                return EXIT_FAILURE;
+            }
+
+            cJSON *translationObject = cJSON_GetObjectItem(root, "translation");
+            if (translationObject == NULL)
+            {
+                fprintf(stderr, "Missing 'translation'\n");
+                cJSON_Delete(root);
+                return EXIT_FAILURE;
+            }
+
+            cJSON *translationShortName = cJSON_GetObjectItem(translationObject, "shortName");
+            if (translationShortName == NULL)
+            {
+                fprintf(stderr, "Missing translation 'shortName'\n");
+                cJSON_Delete(root);
+                return EXIT_FAILURE;
+            }
+
+            cJSON *translationLongName = cJSON_GetObjectItem(translationObject, "name");
+            if (translationLongName == NULL)
+            {
+                fprintf(stderr, "Missing translation 'name'\n");
+                cJSON_Delete(root);
+                return EXIT_FAILURE;
+            }
+
+            cJSON *languageName = cJSON_GetObjectItem(translationObject, "languageName");
+            if (languageName == NULL)
+            {
+                fprintf(stderr, "Missing translation 'languageName'\n");
+                cJSON_Delete(root);
+                return EXIT_FAILURE;
+            }
+
+            int minVerse = 0;
+            cJSON *minVerseObject;
+            cJSON_ArrayForEach(minVerseObject, content)
+            {
+                cJSON *number = cJSON_GetObjectItem(minVerseObject, "number");
+                if (cJSON_IsNumber(number))
+                {
+                    minVerse = number->valueint;
+                    break;
+                }
+            }
+            int maxVerse = minVerse + numberOfVerses->valueint - 1;
 
             int firstIteration = 1;
             while (*reference == ',' || firstIteration)
@@ -357,72 +463,17 @@ int main(int argc, char *argv[])
                 {
                     verse = maxVerse;
                 }
-
-                cJSON *chapterObject = cJSON_GetObjectItem(root, "chapter");
-                if (chapterObject == NULL)
+                else if (verse < minVerse)
                 {
-                    fprintf(stderr, "Missing 'chapter'\n");
-                    cJSON_Delete(root);
-                    return EXIT_FAILURE;
+                    verse = minVerse;
                 }
-
-                cJSON *content = cJSON_GetObjectItem(chapterObject, "content");
-                if (content == NULL)
+                if (toVerse < verse)
                 {
-                    fprintf(stderr, "Missing 'content'\n");
-                    cJSON_Delete(root);
-                    return EXIT_FAILURE;
-                }
-
-                cJSON *bookObject = cJSON_GetObjectItem(root, "book");
-                if (bookObject == NULL)
-                {
-                    fprintf(stderr, "Missing 'book'\n");
-                    cJSON_Delete(root);
-                    return EXIT_FAILURE;
-                }
-
-                cJSON *bookName = cJSON_GetObjectItem(bookObject, "name");
-                if (bookName == NULL)
-                {
-                    fprintf(stderr, "Missing book 'name'\n");
-                    cJSON_Delete(root);
-                    return EXIT_FAILURE;
-                }
-
-                cJSON *translationObject = cJSON_GetObjectItem(root, "translation");
-                if (translationObject == NULL)
-                {
-                    fprintf(stderr, "Missing 'translation'\n");
-                    cJSON_Delete(root);
-                    return EXIT_FAILURE;
-                }
-
-                cJSON *translationShortName = cJSON_GetObjectItem(translationObject, "shortName");
-                if (translationShortName == NULL)
-                {
-                    fprintf(stderr, "Missing translation 'shortName'\n");
-                    cJSON_Delete(root);
-                    return EXIT_FAILURE;
-                }
-
-                cJSON *translationLongName = cJSON_GetObjectItem(translationObject, "name");
-                if (translationLongName == NULL)
-                {
-                    fprintf(stderr, "Missing translation 'name'\n");
-                    cJSON_Delete(root);
-                    return EXIT_FAILURE;
-                }
-
-                cJSON *languageName = cJSON_GetObjectItem(translationObject, "languageName");
-                if (languageName == NULL)
-                {
-                    fprintf(stderr, "Missing translation 'languageName'\n");
-                    cJSON_Delete(root);
-                    return EXIT_FAILURE;
+                    toVerse = verse;
                 }
 
                 printf("\n");
+
                 for (int i = verse; i <= toVerse; i++)
                 {
                     cJSON *verseObject;
@@ -431,7 +482,12 @@ int main(int argc, char *argv[])
 
                         cJSON *number = cJSON_GetObjectItem(verseObject, "number");
 
-                        if (cJSON_IsNumber(number) && number->valueint == i)
+                        if (!cJSON_IsNumber(number))
+                        {
+                            continue;
+                        }
+
+                        if (number->valueint == i)
                         {
 
                             cJSON *verseContent = cJSON_GetObjectItem(verseObject, "content");

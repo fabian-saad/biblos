@@ -8,6 +8,6 @@ typedef struct {
 
 int parse_book(char **reference, char *book);
 int parse_translation(char **reference, char *translation);
-void print_translations(void);
+void print_translations(char **reference);
 
 #endif
