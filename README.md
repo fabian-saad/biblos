@@ -44,7 +44,7 @@ The default translation is **King James Version + Apocrypha (KJVA)**.
 <details>
 <summary>View all translations</summary>
 
-```console
+```text
 $ ./biblos -T
 Sainte Bible néo-Crampon Libre (NCL), French, 66 + 7 books
 Bible J.N. Darby (JND), French, 66 books
