@@ -10,19 +10,21 @@ static void print_usage(FILE *stream, const char *program)
 {
     fprintf(stream,
             "Usage: %s [-e] [-r] [-t translation]... [-v] passage...\n"
-            "       %s -h\n"
-            "       %s -T\n",
-            program, program, program);
+            "       %s -b translation\n"
+            "       %s -T[language]\n"
+            "       %s -h\n",
+            program, program, program, program);
 
-    fprintf(stream, "Default translation: Schlachter (German)\n\n");
+    fprintf(stream, "Default translation: King James Version + Apocrypha (KJVA), English\n\n");
 
     fprintf(stream,
             "Options:\n"
+            "  -b translation     List all books of a translation\n"
             "  -h                 Print usage\n"
             "  -e                 Print extended reference\n"
             "  -r                 No reference at the end\n"
             "  -t translation     Select translation (can be repeated)\n"
-            "  -T                 List all available translations\n"
+            "  -T[language]       List all available translations (optionally filtered by language)\n"
             "  -v                 No verse reference in text\n");
 }
 
@@ -47,7 +49,7 @@ int main(int argc, char *argv[])
     int longerRef = 0;
 
     int opt;
-    while ((opt = getopt(argc, argv, "t:hrveT::")) != -1)
+    while ((opt = getopt(argc, argv, "t:hrveT::b:")) != -1)
     {
         switch (opt)
         {
@@ -75,6 +77,10 @@ int main(int argc, char *argv[])
         case 'T':
             char *languageRef = optarg;
             print_translations(&languageRef);
+            return EXIT_SUCCESS;
+        case 'b':
+            char *booksRef = optarg;
+            print_books(&booksRef);
             return EXIT_SUCCESS;
         case 'h':
             print_usage(stdout, argv[0]);
@@ -259,13 +265,22 @@ int main(int argc, char *argv[])
             strChapter[i] = '\0';
             chapter = atoi(strChapter);
 
-            if (chapter < minChapter)
+            if (strcmp(book, "PSA") == 0 && chapter == 151)
             {
-                chapter = minChapter;
+                strcpy(book, "PS2");
+                chapter = 1;
             }
-            else if (chapter > maxChapter)
+
+            if (strcmp(book, "ESG") != 0)
             {
-                chapter = maxChapter;
+                if (chapter < minChapter)
+                {
+                    chapter = minChapter;
+                }
+                else if (chapter > maxChapter)
+                {
+                    chapter = maxChapter;
+                }
             }
 
             snprintf(path, sizeof(path), "./api/%s/%s/%d.json", translations[t], book, chapter);
@@ -273,7 +288,18 @@ int main(int argc, char *argv[])
             file = fopen(path, "r");
             if (file == NULL)
             {
-                fprintf(stderr, "\nUnknown or missing book: %s\n", reference);
+                if (strcmp(book, "PS2") == 0)
+                {
+                    fprintf(stderr, "\nUnknown book for translation '%s': %s. Try another translation.\n", booksTranslationName->valuestring, book);
+                }
+                else if (strcmp(book, "ESG") == 0)
+                {
+                    fprintf(stderr, "\nUnknown chapter: %d. 'Additions to Esther (ESG)' needs the exact chapter number.\n", chapter);
+                }
+                else
+                {
+                    fprintf(stderr, "\nUnknown or missing book: %s\n", reference);
+                }
                 continue;
             }
 
@@ -500,13 +526,15 @@ int main(int argc, char *argv[])
 
                             cJSON *verseText = NULL;
                             cJSON *contentObject = NULL;
+                            int alreadyDone = 0;
 
                             cJSON_ArrayForEach(contentObject, verseContent)
                             {
+                                verseText = NULL;
+
                                 if (cJSON_IsString(contentObject))
                                 {
                                     verseText = contentObject;
-                                    break;
                                 }
 
                                 if (cJSON_IsObject(contentObject))
@@ -516,33 +544,31 @@ int main(int argc, char *argv[])
                                     if (cJSON_IsString(text))
                                     {
                                         verseText = text;
-                                        break;
                                     }
                                 }
+
+                                if (verseText != NULL)
+                                {
+                                    if (!noRefInText && !alreadyDone)
+                                    {
+                                        printf("%d ", i);
+                                        alreadyDone = 1;
+                                    }
+
+                                    printf("%s ", verseText->valuestring);
+                                }
                             }
-
-                            if (verseText == NULL)
-                            {
-                                fprintf(stderr, "No text found for verse %d\n", i);
-                                cJSON_Delete(root);
-                                return EXIT_FAILURE;
-                            }
-
-                            if (!noRefInText)
-                            {
-                                printf("%d ", i);
-                            }
-
-                            printf("%s ", verseText->valuestring);
-
-                            break;
                         }
                     }
                 }
 
                 if (!noReference)
                 {
-                    printf("(%s %d", bookName->valuestring, chapter);
+                    printf("(%s", bookName->valuestring);
+                    if (strcmp(book, "PS2") != 0)
+                    {
+                        printf(" %d", chapter);
+                    }
                     if ((verse != 1 || toVerse != maxVerse) || longerRef)
                     {
                         printf(":%d", verse);
