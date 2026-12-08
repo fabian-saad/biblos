@@ -4,9 +4,13 @@
 #include <strings.h>
 #include <ctype.h>
 #include <cjson/cJSON.h>
+#include <time.h>
 #include "parser.h"
 
 static const Alias bookAliases[] = {
+
+    // Extras
+    {"RDM", {"rdm", "rnd", "rand", NULL}},
 
     // Deuterocanonical/Apocrypha
     {"TOB", {"to", NULL}},
@@ -99,6 +103,8 @@ static const Alias bookAliases[] = {
     {"REV", {"of", "apok", "apoc", "apk", "re", NULL}},
 };
 
+int randomVerse = 0;
+
 const int bookAliasCount = sizeof(bookAliases) / sizeof(bookAliases[0]);
 
 int parse_book(char **reference, char *book)
@@ -118,6 +124,17 @@ int parse_book(char **reference, char *book)
                 while (**reference != '\0' && !isdigit((unsigned char)**reference))
                 {
                     (*reference)++;
+                }
+
+                if (strcasecmp(book, "RDM") == 0)
+                {
+                    strcpy(book, bookAliases[1 + (rand() % (bookAliasCount - 1))].code);
+                    randomVerse = 1;
+
+                    while (**reference != '\0')
+                    {
+                        (*reference)++;
+                    }
                 }
 
                 return 1;

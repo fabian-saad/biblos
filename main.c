@@ -4,6 +4,7 @@
 #include <string.h>
 #include <strings.h>
 #include <cjson/cJSON.h>
+#include <time.h>
 #include "parser.h"
 
 static void print_usage(FILE *stream, const char *program)
@@ -47,6 +48,8 @@ int main(int argc, char *argv[])
     int noReference = 0;
     int noRefInText = 0;
     int longerRef = 0;
+
+    srand((unsigned)time(NULL));
 
     int opt;
     while ((opt = getopt(argc, argv, "t:hrveT::b:")) != -1)
@@ -203,7 +206,17 @@ int main(int argc, char *argv[])
 
             int hasBook = parse_book(&reference, book);
 
-            if (hasBook)
+            if (randomVerse)
+            {
+                snprintf(path, sizeof(path), "./api/%s/%s", translations[t], book);
+                while (access(path, F_OK) != 0)
+                {
+                    char *randomRef = "RDM";
+                    parse_book(&randomRef, book);
+                    snprintf(path, sizeof(path), "./api/%s/%s", translations[t], book);
+                }
+            }
+            else if (hasBook)
             {
                 strcpy(prevBook, book);
             }
@@ -281,6 +294,10 @@ int main(int argc, char *argv[])
                 {
                     chapter = maxChapter;
                 }
+            }
+
+            if (randomVerse) {
+                chapter = minChapter + (rand() % (maxChapter - minChapter + 1));
             }
 
             snprintf(path, sizeof(path), "./api/%s/%s/%d.json", translations[t], book, chapter);
@@ -433,7 +450,12 @@ int main(int argc, char *argv[])
             {
 
                 int toVerse;
-                if (*reference == '\0')
+                if (randomVerse) {
+                    verse = minVerse + (rand() % (maxVerse - minVerse + 1));
+                    toVerse = verse;
+                    randomVerse = 0;
+                }
+                else if (*reference == '\0')
                 {
                     verse = 1;
                     toVerse = maxVerse;

@@ -15,6 +15,7 @@ Biblos is a Bible reader for the terminal written in C. It allows you to search 
 * Option to hide verse numbers in the text
 * Show all available translations
 * Show all books of a translation
+* Display a random verse
 
 ## Usage
 
@@ -144,6 +145,12 @@ Multiple passages, same book:
 
 ```bash
 ./biblos revel21:5 22:3-5
+```
+
+Random bible verse:
+
+```bash
+./biblos random
 ```
 
 Use other translations:

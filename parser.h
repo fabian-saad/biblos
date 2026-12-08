@@ -11,4 +11,6 @@ int parse_translation(char **reference, char *translation);
 void print_translations(char **reference);
 void print_books(char **reference);
 
+extern int randomVerse;
+
 #endif
